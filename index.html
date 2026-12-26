@@ -1,49 +1,6 @@
 <!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rocket Workshop 3D — Physics Lab</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header><div class="logo">🚀 ROCKET <b>WORKSHOP 3D</b></div><div class="tag">VIRTUAL PHYSICS LAB · SANDBOX</div></header>
-<main>
-<aside class="panel parts-panel">
-  <div class="panel-title">XƯỞNG LẮP RÁP <small>MODULE ẢO</small></div>
-  <p class="hint">Chọn bộ phận để thêm vào mô hình tên lửa đồ chơi.</p>
-  <div id="parts-list" class="parts-list"></div>
-  <div class="divider"></div>
-  <div class="panel-title">KHO TÀI NGUYÊN <small>VẬT LIỆU GAME</small></div>
-  <div id="inventory" class="inventory"></div>
-  <p class="hint">Tài nguyên đều là vật liệu giả tưởng trong game, không tương ứng với hóa chất hoặc nhiên liệu thật.</p>
-</aside>
-<section class="work-area">
-  <div class="viewport"><div class="viewport-label">3D ASSEMBLY VIEW <span id="view-status">READY</span></div><canvas id="view3d"></canvas><div class="view-help">Kéo để xoay · Cuộn để phóng to</div></div>
-  <div class="action-row">
-    <button id="craft" class="primary">⚙ LẮP RÁP MÔ HÌNH</button>
-    <button id="launch">▶ CHẠY MÔ PHỎNG</button>
-    <button id="reset">↺ ĐẶT LẠI</button>
-  </div>
-  <div class="panel telemetry">
-    <div><small>ĐỘ CAO MÔ PHỎNG</small><b id="altitude">0 m</b></div>
-    <div><small>TỐC ĐỘ ẢO</small><b id="velocity">0 m/s</b></div>
-    <div><small>THỜI GIAN</small><b id="elapsed">0.0 s</b></div>
-    <div><small>TRẠNG THÁI</small><b id="flight-state">Đang chờ</b></div>
-  </div>
-</section>
-<aside class="panel settings-panel">
-  <div class="panel-title">THÔNG SỐ VẬT LÝ</div>
-  <label>Trọng lực mô phỏng <b id="gravity-val">9.8</b><input id="gravity" type="range" min="1" max="20" step=".1" value="9.8"></label>
-  <label>Năng lượng ảo <b id="power-val">70</b><input id="power" type="range" min="10" max="100" value="70"></label>
-  <label>Khối lượng mô hình <b id="mass-val">5</b><input id="mass" type="range" min="2" max="20" value="5"></label>
-  <div class="divider"></div>
-  <div class="panel-title">CẤU HÌNH MÔ HÌNH</div>
-  <div id="build-list" class="build-list"><span class="hint">Chưa có module nào.</span></div>
-  <div class="divider"></div>
-  <div class="panel-title">NHẬT KÝ MÔ PHỎNG</div>
-  <div id="log" class="log">[LAB] Chào mừng đến Rocket Workshop 3D.<br>[LAB] Đây là mô phỏng giáo dục với động lực học trừu tượng.</div>
-</aside>
-</main>
-<footer>Chỉ mô phỏng tên lửa đồ chơi trong môi trường ảo. Không có công thức nhiên liệu, hướng dẫn chế tạo hoặc thông số để chế tạo tên lửa thật.</footer>
-<script type="module" src="app.js"></script>
-</body></html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goat Mayhem 3D</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="brand">🐐 GOAT <b>MAYHEM 3D</b></div><div class="tag">SANDBOX • CITY PLAYGROUND</div><button id="reset">↻ Chơi lại</button></header>
+<main><section id="stage"><canvas id="game"></canvas><div class="hud"><div class="pill">⭐ Điểm: <b id="score">0</b></div><div class="pill">⚡ Năng lượng: <b id="energy">100</b></div><div class="pill" id="status">Khám phá thành phố!</div></div><div id="message">🐐 Chào mừng đến thành phố của dê!</div><div class="crosshair">+</div></section>
+<aside><h2>🐐 Điều khiển</h2><div class="keys"><span>W</span><span>A</span><span>S</span><span>D</span></div><p>Di chuyển dê quanh thành phố</p><div class="keyline"><kbd>SPACE</kbd> Nhảy</div><div class="keyline"><kbd>SHIFT</kbd> Chạy nhanh</div><div class="keyline"><kbd>E</kbd> Húc / tương tác</div><div class="keyline"><kbd>Chuột</kbd> Xoay camera</div><hr><h2>🎯 Thử thách vui</h2><button class="task" data-task="hit">Húc 5 thùng hàng</button><button class="task" data-task="jump">Nhảy 5 lần</button><button class="task" data-task="explore">Đi khám phá</button><div class="tip">Mẹo: Húc vào thùng, ghế và các vật thể để làm chúng bay tung tóe và nhận điểm!</div><div class="credit">Một trò chơi sandbox 3D vui nhộn do bạn tự khám phá.</div></aside></main>
+<script type="module" src="app.js"></script></body></html>
