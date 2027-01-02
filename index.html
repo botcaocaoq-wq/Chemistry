@@ -43,7 +43,7 @@ const wheelMeshes=[];root.traverse(o=>{if(o.geometry&&o.geometry.type==='Cylinde
 let player=makeCar();scene.add(player.root);player.root.position.set(0,0,0);
 function trafficCar(x,z,dir,type){const c=makeCar([0x315b7c,0xaaa8a0,0x555c69,0x8c3e3e][Math.floor(Math.random()*4)],type);scene.add(c.root);c.root.position.set(x,0,z);c.root.rotation.y=dir>0?Math.PI:0;return {car:c,dir,speed:10+Math.random()*12}}
 const traffic=[];for(let i=0;i<14;i++)traffic.push(trafficCar(i%2?7:-7,-90-i*35,i%2?1:-1,i%4===0?'sedan':'coupe'));
-let realisticCarAsset=null;
+let realisticCarAsset=null,realisticCarAnimations=[];
 const assetMixers=[];
 function attachRealisticCar(target){
  if(!realisticCarAsset||target.root.userData.realisticModel)return;
@@ -54,11 +54,11 @@ function attachRealisticCar(target){
  model.scale.setScalar(factor);
  model.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone()}}});
- target.root.add(model);target.root.userData.realisticModel=true;const mixer=new THREE.AnimationMixer(model);for(const clip of realisticCarAsset.animations){if(/wheel-roll|steer/i.test(clip.name))mixer.clipAction(clip).play()}assetMixers.push(mixer);
+ target.root.add(model);target.root.userData.realisticModel=true;const mixer=new THREE.AnimationMixer(model);for(const clip of realisticCarAnimations){if(/wheel-roll|steer/i.test(clip.name))mixer.clipAction(clip).play()}assetMixers.push(mixer);
 }
 const assetLoader=new GLTFLoader();
 assetLoader.load('https://cdn.3dassets.dev/assets/32488/v1/model.glb',gltf=>{
- realisticCarAsset=gltf.scene;
+ realisticCarAsset=gltf.scene;realisticCarAnimations=gltf.animations||[];
  attachRealisticCar(player);
  traffic.forEach(t=>attachRealisticCar(t.car));
  toast('Đã tải mẫu xe 3D chi tiết');
