@@ -44,6 +44,7 @@ let player=makeCar();scene.add(player.root);player.root.position.set(0,0,0);
 function trafficCar(x,z,dir,type){const c=makeCar([0x315b7c,0xaaa8a0,0x555c69,0x8c3e3e][Math.floor(Math.random()*4)],type);scene.add(c.root);c.root.position.set(x,0,z);c.root.rotation.y=dir>0?Math.PI:0;return {car:c,dir,speed:10+Math.random()*12}}
 const traffic=[];for(let i=0;i<14;i++)traffic.push(trafficCar(i%2?7:-7,-90-i*35,i%2?1:-1,i%4===0?'sedan':'coupe'));
 let realisticCarAsset=null;
+const assetMixers=[];
 function attachRealisticCar(target){
  if(!realisticCarAsset||target.root.userData.realisticModel)return;
  target.root.traverse(o=>{if(o.isMesh)o.visible=false});
@@ -53,7 +54,7 @@ function attachRealisticCar(target){
  model.scale.setScalar(factor);
  model.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone()}}});
- target.root.add(model);target.root.userData.realisticModel=true;
+ target.root.add(model);target.root.userData.realisticModel=true;const mixer=new THREE.AnimationMixer(model);for(const clip of realisticCarAsset.animations){if(/wheel-roll|steer/i.test(clip.name))mixer.clipAction(clip).play()}assetMixers.push(mixer);
 }
 const assetLoader=new GLTFLoader();
 assetLoader.load('https://cdn.3dassets.dev/assets/32488/v1/model.glb',gltf=>{
@@ -77,7 +78,7 @@ $('#radio').onclick=toggleRadio;
 addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyC')switchCamera();if(e.code==='KeyT')weather();if(e.code==='KeyM')toggleRadio();if(e.code==='KeyG')$('#garage').classList.toggle('hidden')});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>keys={});
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000||.016);last=now;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000||.016);last=now;assetMixers.forEach(m=>m.update(dt));
 const gas=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown,turn=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),hand=keys.Space;
 velocity=THREE.MathUtils.clamp(velocity+(gas?20:0)*dt-(brake?34:0)*dt-(gas||brake?0:3.8)*dt,0,52);if(hand)velocity=Math.max(0,velocity-48*dt);
 steer=THREE.MathUtils.damp(steer,turn,.9,dt);const forward=velocity*.12;player.root.position.x=THREE.MathUtils.clamp(player.root.position.x+steer*forward*dt*2.4,-8.1,8.1);player.root.position.z-=forward*dt;player.root.rotation.z=THREE.MathUtils.damp(player.root.rotation.z,-steer*.12,.8,dt);player.root.rotation.y=THREE.MathUtils.damp(player.root.rotation.y,-steer*.13,.8,dt);
