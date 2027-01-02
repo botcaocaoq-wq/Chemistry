@@ -11,6 +11,7 @@
 <div id="toast"></div><div id="warning">Không thể khởi tạo WebGL. Hãy bật tăng tốc phần cứng hoặc thử Chrome/Edge.</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s), canvas=$('#game');
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}catch(e){$('#warning').style.display='block';throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
@@ -42,12 +43,31 @@ const wheelMeshes=[];root.traverse(o=>{if(o.geometry&&o.geometry.type==='Cylinde
 let player=makeCar();scene.add(player.root);player.root.position.set(0,0,0);
 function trafficCar(x,z,dir,type){const c=makeCar([0x315b7c,0xaaa8a0,0x555c69,0x8c3e3e][Math.floor(Math.random()*4)],type);scene.add(c.root);c.root.position.set(x,0,z);c.root.rotation.y=dir>0?Math.PI:0;return {car:c,dir,speed:10+Math.random()*12}}
 const traffic=[];for(let i=0;i<14;i++)traffic.push(trafficCar(i%2?7:-7,-90-i*35,i%2?1:-1,i%4===0?'sedan':'coupe'));
+let realisticCarAsset=null;
+function attachRealisticCar(target){
+ if(!realisticCarAsset||target.root.userData.realisticModel)return;
+ target.root.traverse(o=>{if(o.isMesh)o.visible=false});
+ const model=realisticCarAsset.clone(true);
+ const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const factor=4.7/Math.max(size.z,.001);
+ model.scale.setScalar(factor);
+ model.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone()}}});
+ target.root.add(model);target.root.userData.realisticModel=true;
+}
+const assetLoader=new GLTFLoader();
+assetLoader.load('https://cdn.3dassets.dev/assets/32488/v1/model.glb',gltf=>{
+ realisticCarAsset=gltf.scene;
+ attachRealisticCar(player);
+ traffic.forEach(t=>attachRealisticCar(t.car));
+ toast('Đã tải mẫu xe 3D chi tiết');
+},undefined,error=>{console.warn('Không tải được mẫu xe ngoài:',error);toast('Không tải được mẫu xe ngoài; đang dùng xe dự phòng')});
 const rainCount=1100,rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(rainCount*3);for(let i=0;i<rainCount;i++){rainPos[i*3]=(Math.random()-.5)*100;rainPos[i*3+1]=Math.random()*45;rainPos[i*3+2]=(Math.random()-.5)*110}rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xa9c9e8,size:.09,transparent:true,opacity:.65}));scene.add(rain);rain.visible=true;
 let weatherMode=0,camMode=0,keys={},velocity=0,steer=0,distance=0,collideFlash=0,last=performance.now(),audio=null,radioOn=false,radioTimer=null;
 function toast(s){$('#toast').textContent=s;$('#toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.opacity=0,1800)}
 function weather(){weatherMode=(weatherMode+1)%3;const modes=[['☾ ĐÊM MƯA',0x080d1b,0x101a2c,.009],['☀ HOÀNG HÔN',0x713c58,0xd17862,.004],['☁ SƯƠNG MÙ',0x263647,0x354958,.022]];const m=modes[weatherMode];$('#weather').textContent=m[0];scene.background.setHex(m[1]);scene.fog.color.setHex(m[2]);scene.fog.density=m[3];rain.visible=weatherMode===0;renderer.toneMappingExposure=weatherMode===1?1.5:1.25;toast(weatherMode===0?'Đêm mưa neon':weatherMode===1?'Hoàng hôn synthwave':'Đêm sương mù')}
 function switchCamera(){camMode=1-camMode;$('#cameraBtn').textContent=camMode?'CAM: CABIN':'CAM: SAU';toast(camMode?'Góc nhìn trong cabin':'Góc nhìn thứ ba')}
-function rebuildCar(color,type){const pos=player.root.position.clone(),rot=player.root.rotation.clone();scene.remove(player.root);player=makeCar(color,type);scene.add(player.root);player.root.position.copy(pos);player.root.rotation.copy(rot)}
+function rebuildCar(color,type){const pos=player.root.position.clone(),rot=player.root.rotation.clone();scene.remove(player.root);player=makeCar(color,type);scene.add(player.root);player.root.position.copy(pos);player.root.rotation.copy(rot);attachRealisticCar(player)}
 let carColor=0xc43b35,carType='coupe';$('#garageBtn').onclick=()=>$('#garage').classList.toggle('hidden');$('#cameraBtn').onclick=switchCamera;$('#weather').onclick=weather;
 $('#colors').querySelectorAll('button').forEach(b=>b.onclick=()=>{carColor=Number(b.dataset.color);rebuildCar(carColor,carType);$('#colors').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
 $('#types').querySelectorAll('button').forEach(b=>b.onclick=()=>{carType=b.dataset.type;rebuildCar(carColor,carType);$('#types').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
