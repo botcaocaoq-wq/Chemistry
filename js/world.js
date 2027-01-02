@@ -1,8 +1,8 @@
 // Thế giới Voxel sinh chunk vô hạn + áp dụng bản lưu thay đổi từ localStorage
 window.BLOCK_TYPES = [
-  { id: 1, name: "Cỏ Neon", color: "#22c55e", top: "#4ade80" },
-  { id: 2, name: "Đất Tối", color: "#78350f", top: "#92400e" },
-  { id: 3, name: "Đá Xám", color: "#475569", top: "#64748b" },
+  { id: 1, name: "Cỏ", color: "#22c55e", top: "#4ade80" },
+  { id: 2, name: "Đất", color: "#78350f", top: "#92400e" },
+  { id: 3, name: "Đá", color: "#475569", top: "#64748b" },
   { id: 4, name: "Vàng", color: "#eab308", top: "#fde047" },
   { id: 5, name: "Cyan", color: "#0891b2", top: "#00f5ff" },
   { id: 6, name: "Gỗ", color: "#b45309", top: "#d97706" }
@@ -10,9 +10,9 @@ window.BLOCK_TYPES = [
 
 window.World = {
   chunkSize: 8,
-  renderRadius: 2, // 5x5 chunk quanh người chơi
-  loadedChunks: new Map(), // "cx,cz" -> Map<"x,y,z", type>
-  blocks: new Map(),       // cache tất cả khối đang hiển thị
+  renderRadius: 2,
+  loadedChunks: new Map(),
+  blocks: new Map(),
 
   key(x, y, z) { return `${x},${y},${z}`; },
   chunkKey(cx, cz) { return `${cx},${cz}`; },
@@ -57,7 +57,6 @@ window.World = {
       }
     }
 
-    // Áp dụng các khối người chơi đặt cao hơn mặt đất trong chunk này
     for (const k in mods) {
       if (!Object.prototype.hasOwnProperty.call(mods, k)) continue;
       const type = mods[k];

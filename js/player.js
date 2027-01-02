@@ -78,7 +78,6 @@ window.Player = {
       this.vy = 0;
       this.grounded = true;
     } else if (this.y < -15) {
-      // Rơi khỏi thế giới thì đưa lên trên bề mặt chunk hiện tại
       this.y = window.World.terrainHeight(Math.floor(this.x), Math.floor(this.z)) + 4;
       this.vy = 0;
     }

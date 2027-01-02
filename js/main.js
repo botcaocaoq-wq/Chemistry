@@ -1,4 +1,4 @@
-// Khởi tạo HUD, Hotbar, nạp chunk vô hạn & vòng lặp chính
+// Khởi tạo HUD, Hotbar với texture icon, nạp chunk vô hạn & vòng lặp chính
 window.UI = {
   renderHotbar() {
     const bar = document.getElementById("hotbar");
@@ -6,7 +6,8 @@ window.UI = {
     window.BLOCK_TYPES.forEach((b, idx) => {
       const slot = document.createElement("div");
       slot.className = "slot" + (window.Player.selectedBlock === b.id ? " active" : "");
-      slot.innerHTML = `<div class="slot-swatch" style="background:${b.top}"></div><span>${idx + 1}</span>`;
+      const iconUrl = window.Textures.getDataUrl(b.id);
+      slot.innerHTML = `<img class="slot-swatch" src="${iconUrl}" alt="${b.name}" /><span>${idx + 1}</span>`;
       slot.addEventListener("click", () => {
         window.Player.selectedBlock = b.id;
         this.renderHotbar();

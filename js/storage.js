@@ -1,10 +1,10 @@
 // Lưu cài đặt + bản đồ thay đổi khối (delta modifications) vào localStorage
-const MC_SAVE_KEY = "mc_web_neon_save_v2";
-const MC_WORLD_KEY = "mc_web_neon_world_mods_v2";
+const MC_SAVE_KEY = "mc_web_neon_save_v3";
+const MC_WORLD_KEY = "mc_web_neon_world_mods_v3";
 
 window.SaveManager = {
   data: { playerName: "SteveNeon", audioEnabled: true, seed: 1337 },
-  mods: {}, // key: "x,y,z" -> blockId (0 = đã phá)
+  mods: {},
   load() {
     try {
       const raw = localStorage.getItem(MC_SAVE_KEY);
